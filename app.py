@@ -1,9 +1,20 @@
 import streamlit as st
 import pandas as pd
-import joblib
+from sklearn.linear_model import LinearRegression
 
-# Load the trained model
-model = joblib.load("model.pkl")
+# Εκπαίδευση του μοντέλου από το day.csv (γίνεται μία φορά, όταν ξεκινά η εφαρμογή)
+@st.cache_resource
+def load_model():
+    df = pd.read_csv("day.csv")
+    features = [
+        "season", "yr", "mnth", "holiday", "weekday", "workingday",
+        "weathersit", "temp", "atemp", "hum", "windspeed"
+    ]
+    model = LinearRegression()
+    model.fit(df[features], df["cnt"])
+    return model
+
+model = load_model()
 
 # App title
 st.title("Bike Sharing Demand Prediction")
@@ -31,7 +42,7 @@ hum = st.number_input("Humidity", min_value=0.0, max_value=1.0, value=0.5)
 windspeed = st.number_input("Windspeed", min_value=0.0, max_value=1.0, value=0.2)
 
 # Create input DataFrame
-yr=1
+yr = 1
 input_data = pd.DataFrame([{
     "season": season,
     "yr": yr,
